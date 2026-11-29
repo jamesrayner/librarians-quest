@@ -1,0 +1,1166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Librarian's Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Press+Start+2P&display=swap">
+<style>
+/* Layout: one arcade cabinet (marquee, CRT, control panel, coin door) standing in a dim reading room, with a card-catalog card for instructions. Single dark look by choice. */
+:root {
+  --room: #150e0a;
+  --walnut: #4b2716;
+  --mahogany: #6e3620;
+  --brass: #d6ad55;
+  --brass-dim: #8a6b2c;
+  --lamp: #2f7a52;
+  --oxblood: #9b2a24;
+  --parch: #f2e7cc;
+  --ink: #2a1a10;
+  --led: #ff6a48;
+  --font-display: "Press Start 2P", "Courier New", monospace;
+  --font-body: "Courier Prime", "Courier New", Courier, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { background: var(--room); }
+body {
+  margin: 0;
+  background:
+    radial-gradient(ellipse 70% 40% at 50% 0%, rgba(214, 173, 85, 0.16), transparent 70%),
+    var(--room);
+  color: var(--parch);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+}
+.room {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Cabinet */
+.cabinet {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 18px 18px 6px 6px;
+  background: linear-gradient(180deg, var(--mahogany), var(--walnut) 70%);
+  box-shadow: inset 0 0 0 3px var(--brass-dim), inset 0 0 0 7px rgba(0, 0, 0, 0.25), 0 30px 60px rgba(0, 0, 0, 0.6);
+}
+.marquee {
+  text-align: center;
+  padding: 14px 10px 12px;
+  border-radius: 8px;
+  color: var(--ink);
+  background: linear-gradient(180deg, #f8e6ad, var(--brass) 80%);
+  box-shadow: 0 0 26px rgba(214, 173, 85, 0.45), inset 0 0 0 2px rgba(42, 26, 16, 0.35);
+}
+.marquee h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(15px, 4.6vw, 25px);
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+.marquee p {
+  margin: 8px 0 0;
+  font-family: var(--font-display);
+  font-size: clamp(7px, 1.9vw, 9px);
+  letter-spacing: 0.12em;
+}
+.bezel {
+  padding: clamp(8px, 2.6vw, 16px);
+  border-radius: 12px;
+  background: #0b0d0a;
+  box-shadow: inset 0 0 0 2px #000, inset 0 0 30px rgba(0, 0, 0, 0.9);
+}
+.crt { position: relative; }
+.crt canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  border-radius: 6px;
+  background: #000;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  box-shadow: 0 0 20px rgba(47, 122, 82, 0.28);
+}
+.crt::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.35));
+}
+
+/* Control panel */
+.panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 16px clamp(12px, 3vw, 22px);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #2c1b11, #1c110a);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.06), inset 0 0 0 2px rgba(0, 0, 0, 0.4);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.stick {
+  position: relative;
+  flex: none;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #3a2618 0 34%, #120a06 72%);
+  box-shadow: inset 0 0 0 3px var(--brass-dim), inset 0 6px 14px rgba(0, 0, 0, 0.7);
+  touch-action: none;
+  cursor: grab;
+}
+.stick:focus-visible { outline: 3px solid var(--brass); outline-offset: 4px; }
+.knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #6a6a6a, #1b1b1b 58%, #050505);
+  box-shadow: 0 5px 0 rgba(0, 0, 0, 0.55);
+  transform: translate(var(--kx, 0px), var(--ky, 0px));
+  pointer-events: none;
+}
+.buttons { display: flex; gap: clamp(8px, 2.6vw, 16px); }
+.act-wrap { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.act {
+  width: 58px;
+  height: 58px;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  touch-action: none;
+  background: radial-gradient(circle at 35% 30%, var(--c1), var(--c2) 58%, var(--c3));
+  box-shadow: 0 6px 0 var(--c3), 0 8px 10px rgba(0, 0, 0, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.25);
+  transition: transform 50ms, box-shadow 50ms;
+}
+.act:focus-visible { outline: 3px solid var(--parch); outline-offset: 4px; }
+.act.is-down { transform: translateY(4px); box-shadow: 0 2px 0 var(--c3), 0 3px 4px rgba(0, 0, 0, 0.5), inset 0 -3px 0 rgba(0, 0, 0, 0.25); }
+.act-read { --c1: #7fdca6; --c2: var(--lamp); --c3: #17402a; }
+.act-index { --c1: #fbe3a1; --c2: var(--brass); --c3: #5e4518; }
+.act-shhh { --c1: #ec8a7f; --c2: var(--oxblood); --c3: #4a120f; }
+.act-label { font-family: var(--font-display); font-size: 9px; letter-spacing: 0.06em; }
+.act-key { font-family: var(--font-display); font-size: 7px; color: var(--brass-dim); }
+
+/* Coin door */
+.coindoor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 14px;
+  border-radius: 8px;
+  background: #1a110b;
+  box-shadow: inset 0 0 0 2px rgba(0, 0, 0, 0.5);
+}
+.plate {
+  padding: 12px 10px;
+  border-radius: 4px;
+  text-align: center;
+  color: var(--ink);
+  background: linear-gradient(160deg, #f3d995, var(--brass) 55%, #a8843a);
+  box-shadow: inset 0 0 0 1px rgba(42, 26, 16, 0.5);
+  font-family: var(--font-display);
+  font-size: clamp(8px, 2.3vw, 11px);
+  line-height: 1.7;
+}
+.plate small { display: block; margin-top: 6px; font-size: 7px; letter-spacing: 0.06em; opacity: 0.8; }
+.coin-controls { display: flex; flex-direction: column; align-items: stretch; gap: 8px; min-width: 0; }
+.led {
+  display: block;
+  padding: 8px 10px;
+  border-radius: 4px;
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--led);
+  background: #0a0503;
+  text-shadow: 0 0 6px var(--led);
+  box-shadow: inset 0 0 0 1px #2a120a;
+}
+.led-sub { font-family: var(--font-display); font-size: 7px; color: var(--brass-dim); text-align: center; }
+.coin-row { display: flex; gap: 8px; }
+.cbtn {
+  flex: 1;
+  padding: 10px 8px;
+  border: 2px solid var(--brass-dim);
+  border-radius: 6px;
+  color: var(--parch);
+  background: #2a1a10;
+  font-family: var(--font-display);
+  font-size: 8px;
+  line-height: 1.5;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.cbtn:hover { border-color: var(--brass); }
+.cbtn:active { transform: translateY(1px); }
+.cbtn:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
+.start { border-color: #5a1a14; background: #3a120e; font-size: 9px; }
+.start.ready { border-color: var(--led); background: var(--oxblood); animation: pulse 0.9s ease-in-out infinite alternate; }
+@keyframes pulse { to { box-shadow: 0 0 16px rgba(255, 106, 72, 0.6); } }
+.mute { flex: none; font-size: 7px; }
+
+/* Catalog card */
+.card {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  padding: 22px clamp(16px, 4vw, 28px) 34px;
+  border-radius: 4px;
+  color: var(--ink);
+  background: #efe6cf;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.5);
+  font-family: var(--font-body);
+}
+.card-head { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; padding-bottom: 10px; border-bottom: 2px solid #c0392b; }
+.call { font-weight: 700; line-height: 1.3; }
+.card h2 { margin: 0; font-size: 17px; font-weight: 700; text-wrap: balance; }
+.imprint { margin: 2px 0 0; }
+.moves { margin: 14px 0 0; display: grid; gap: 10px; }
+.moves div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 12px; }
+.moves dt { font-family: var(--font-display); font-size: 9px; padding-top: 4px; }
+.moves dd { margin: 0; }
+.card p { margin: 14px 0 0; max-width: 65ch; }
+.subjects { font-size: 13px; opacity: 0.75; }
+kbd {
+  display: inline-block;
+  padding: 2px 5px 1px;
+  border: 1px solid rgba(42, 26, 16, 0.5);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-size: 8px;
+  vertical-align: 1px;
+}
+.moves dt kbd { margin-left: 4px; }
+.hole { position: absolute; left: 50%; bottom: 10px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--room); }
+
+@media (max-width: 440px) {
+  .coindoor { grid-template-columns: minmax(0, 1fr); }
+  .moves div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .panel { gap: 12px; }
+  .buttons { gap: 8px; }
+  .act { width: 52px; height: 52px; }
+  .stick { width: 88px; height: 88px; }
+  .knob { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start.ready { animation: none; box-shadow: 0 0 12px rgba(255, 106, 72, 0.5); }
+}
+</style>
+</head>
+<body>
+<main class="room">
+  <div class="cabinet">
+    <header class="marquee">
+      <h1>LIBRARIAN'S QUEST</h1>
+      <p>AN ARCADE GAME OF SILENCE</p>
+    </header>
+
+    <div class="bezel">
+      <div class="crt">
+        <canvas id="screen" width="320" height="240" aria-label="Game screen"></canvas>
+      </div>
+    </div>
+
+    <div class="panel" id="panel">
+      <div class="stick" id="stick" role="application" aria-label="Joystick. Drag to move the librarian, or use the arrow keys.">
+        <div class="knob" id="knob"></div>
+      </div>
+      <div class="buttons">
+        <div class="act-wrap">
+          <button class="act act-read" data-act="read" aria-label="Read (hold)"></button>
+          <span class="act-label">READ</span><span class="act-key">Z</span>
+        </div>
+        <div class="act-wrap">
+          <button class="act act-index" data-act="index" aria-label="Index"></button>
+          <span class="act-label">INDEX</span><span class="act-key">X</span>
+        </div>
+        <div class="act-wrap">
+          <button class="act act-shhh" data-act="shhh" aria-label="Shhh"></button>
+          <span class="act-label">SHHH</span><span class="act-key">C</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="coindoor">
+      <div class="plate">
+        $20.00 PER PLAY<br>QUARTERS ONLY
+        <small>NO BILLS &middot; NO TOKENS &middot; NO REFUNDS</small>
+      </div>
+      <div class="coin-controls">
+        <output class="led" id="credit">$0.00</output>
+        <div class="led-sub" id="qcount">0 QUARTERS IN</div>
+        <div class="coin-row">
+          <button class="cbtn" id="coin">INSERT<br>QUARTER</button>
+          <button class="cbtn" id="roll">INSERT ROLL<br>($10)</button>
+        </div>
+        <div class="coin-row">
+          <button class="cbtn start" id="start">1P START</button>
+          <button class="cbtn mute" id="mute" aria-pressed="false">SOUND<br>ON</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="howto-h">
+    <div class="card-head">
+      <div class="call">794.8<br>LIB</div>
+      <div>
+        <h2 id="howto-h">Librarian's quest</h2>
+        <p class="imprint">[electronic resource] : an arcade game of silence. &mdash; 1 cabinet ; 320 &times; 240 px. &mdash; $20.00 per play (quarters only).</p>
+      </div>
+    </div>
+    <dl class="moves">
+      <div><dt>MOVE</dt><dd>Joystick, arrow keys or WASD. Carrying books slows you down.</dd></div>
+      <div><dt>READ<kbd>Z</kbd></dt><dd>Hold next to a patron with a <b>?</b> to look up their answer before they run out of patience.</dd></div>
+      <div><dt>INDEX<kbd>X</kbd></dt><dd>Pick up stray books (up to five), then press it at the shelf with the matching call number and color.</dd></div>
+      <div><dt>SHHH<kbd>C</kbd></dt><dd>Silence every noisy patron around you. Shushing several at once scores more. Recharges in a second.</dd></div>
+    </dl>
+    <p>Ringing phones, chatter, crunching snacks and books left on the floor all fill the noise meter. If it fills, the library falls into chaos and your $20.00 is gone. Insert a quarter with <kbd>5</kbd> and start with <kbd>1</kbd> or <kbd>Enter</kbd>.</p>
+    <p class="subjects">1. Libraries &mdash; Fiction. 2. Silence &mdash; Arcade games. I. Title.</p>
+    <span class="hole" aria-hidden="true"></span>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (s) => document.querySelector(s);
+  const cv = $("#screen");
+  const ctx = cv.getContext("2d");
+  ctx.imageSmoothingEnabled = false;
+
+  // ---------- constants ----------
+  const W = 320, H = 240, T = 16, COLS = 20, ROWS = 15;
+  const FONT = '8px "Press Start 2P", monospace';
+  const FONT_BIG = '16px "Press Start 2P", monospace';
+  const C = { brass: "#d6ad55", parch: "#f2e7cc", ink: "#2a1a10", red: "#e0675d", green: "#5fd38a", dim: "#8a7a5c", led: "#ff7a5c" };
+  const SECTIONS = [
+    { code: "500", name: "500 SCIENCE", color: "#3fb8af" },
+    { code: "700", name: "700 ARTS", color: "#a07fe6" },
+    { code: "800", name: "800 LITERATURE", color: "#e0485f" },
+    { code: "900", name: "900 HISTORY", color: "#e8b04b" },
+  ];
+  const SHELVES = [{ c0: 2, c1: 4, s: 0 }, { c0: 6, c1: 8, s: 1 }, { c0: 11, c1: 13, s: 2 }, { c0: 15, c1: 17, s: 3 }];
+  const TABLES = [[3, 6], [9, 6], [15, 6], [3, 10], [9, 10], [15, 10]];
+  const LEVELS = ["OPENING TIME", "AFTER SCHOOL", "STORY HOUR", "EXAM WEEK", "SUMMER READING", "LATE FINES", "CLOSING TIME"];
+  const LOUD = [["RING!", "phone"], ["BLAH", "chat"], ["CRUNCH", "snack"], ["LA LA", "music"], ["LOL", "chat"]];
+  const SKIN = ["#f1c8a0", "#d9a27a", "#a8714a", "#7a4b2c", "#e7b98f", "#5c3a22"];
+  const SHIRT = ["#c0504d", "#4f81bd", "#9bbb59", "#8064a2", "#f79646", "#4bacc6", "#d8d0bc", "#3a3a48"];
+  const HAIR = ["#2a1a10", "#5a3a1a", "#b8862e", "#d9d4cc", "#7a2e1a", "#111111"];
+  const SHHH_R = 50, READ_R = 28, PICK_R = 14, MAX_CARRY = 5, PRICE = 2000;
+  const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const pad = (n) => String(Math.max(0, Math.floor(n))).padStart(6, "0");
+  const money = (c) => (c / 100).toFixed(2);
+
+  // ---------- map ----------
+  // 0 floor, 1 wall, 2 shelf, 3 table, 4 chair, 5 desk, 6 return cart
+  const grid = [];
+  for (let r = 0; r < ROWS; r++) {
+    const row = [];
+    for (let c = 0; c < COLS; c++) row.push(r === 0 || r === ROWS - 1 || c === 0 || c === COLS - 1 ? 1 : 0);
+    grid.push(row);
+  }
+  SHELVES.forEach((s) => { for (let c = s.c0; c <= s.c1; c++) { grid[1][c] = 2; grid[2][c] = 2; } });
+  const SEATS = [];
+  TABLES.forEach(([c, r]) => {
+    grid[r][c] = grid[r][c + 1] = 3;
+    for (const dc of [0, 1]) {
+      grid[r - 1][c + dc] = 4;
+      grid[r + 1][c + dc] = 4;
+      SEATS.push({ c: c + dc, r: r - 1, face: 1, aisle: r - 2 });
+      SEATS.push({ c: c + dc, r: r + 1, face: -1, aisle: r + 2 });
+    }
+  });
+  for (let c = 1; c <= 4; c++) grid[13][c] = 5;
+  grid[13][17] = grid[13][18] = 6;
+
+  const solidAt = (px, py) => {
+    const c = Math.floor(px / T), r = Math.floor(py / T);
+    if (c < 0 || r < 0 || c >= COLS || r >= ROWS) return true;
+    return grid[r][c] !== 0;
+  };
+  const blocked = (x, y) => {
+    const hw = 5, hh = 4;
+    return solidAt(x - hw, y - hh) || solidAt(x + hw - 0.01, y - hh) || solidAt(x - hw, y + hh - 0.01) || solidAt(x + hw - 0.01, y + hh - 0.01);
+  };
+
+  // ---------- static background ----------
+  const bg = document.createElement("canvas");
+  bg.width = W; bg.height = H;
+  const b = bg.getContext("2d");
+  const BR = (x, y, w, h, col) => { b.fillStyle = col; b.fillRect(x, y, w, h); };
+
+  function buildBG() {
+    let seed = 11;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const x = c * T, y = r * T;
+        BR(x, y, T, T, (r + c) % 2 ? "#2b4838" : "#2e4d3c");
+        BR(x + 7, y + 7, 2, 2, "#36594a");
+        if (grid[r][c] === 1) {
+          BR(x, y, T, T, "#3a1d11");
+          BR(x, y + (r === 0 ? 13 : 0), T, 3, "#5a2f1c");
+          if (c === 0 || c === COLS - 1) { BR(x + 3, y, 1, T, "#2a140b"); BR(x + 11, y, 1, T, "#2a140b"); }
+        }
+      }
+    }
+    // door
+    BR(9 * T, 14 * T, 2 * T, T, "#22120a");
+    BR(9 * T + 2, 14 * T + 2, 13, 14, "#5a2f1c");
+    BR(10 * T + 1, 14 * T + 2, 13, 14, "#5a2f1c");
+    BR(9 * T + 12, 14 * T + 8, 2, 2, C.brass);
+    BR(10 * T + 2, 14 * T + 8, 2, 2, C.brass);
+    // shelves
+    SHELVES.forEach((s) => {
+      const x = s.c0 * T, w = (s.c1 - s.c0 + 1) * T, y = T, sec = SECTIONS[s.s];
+      BR(x - 1, y, w + 2, 2 * T, "#6b3a22");
+      BR(x, y, w, 2, sec.color);
+      for (const [ty, th] of [[y + 3, 11], [y + 20, 10]]) {
+        BR(x + 2, ty, w - 4, th, "#21120a");
+        let bx = x + 3;
+        while (bx < x + w - 4) {
+          const bw = rnd() < 0.3 ? 3 : 2;
+          const bh = th - 1 - Math.floor(rnd() * 3);
+          const col = rnd() < 0.65 ? sec.color : pick2(rnd, ["#d8d0bc", "#7a4b2c", "#3a5a7a", "#6a2a2a", "#c9a24a"]);
+          BR(bx, ty + th - bh, bw, bh, col);
+          BR(bx, ty + th - bh, 1, bh, "rgba(255,255,255,0.18)");
+          bx += bw + (rnd() < 0.2 ? 1 : 0);
+        }
+        BR(x + 1, ty + th, w - 2, 2, "#8a4c2c");
+      }
+      // call-number plate
+      const px = x + w / 2 - 14;
+      BR(px, y + 15, 28, 9, C.brass);
+      BR(px, y + 23, 28, 1, "#8a6b2c");
+      b.font = FONT; b.textAlign = "center"; b.textBaseline = "top"; b.fillStyle = C.ink;
+      b.fillText(sec.code, x + w / 2, y + 16);
+    });
+    // tables and chairs
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < COLS; c++) {
+        const x = c * T, y = r * T, v = grid[r][c];
+        if (v === 3) {
+          BR(x, y + 1, T, 13, "#7a4a2a");
+          BR(x, y + 1, T, 2, "#9a6238");
+          BR(x, y + 14, T, 2, "#4a2a16");
+        } else if (v === 4) {
+          const seat = SEATS.find((s) => s.c === c && s.r === r);
+          BR(x + 3, y + 4, 10, 9, "#5a3420");
+          BR(x + 3, seat.face === 1 ? y + 2 : y + 12, 10, 3, "#3e2314");
+        } else if (v === 5) {
+          BR(x, y, T, T, "#6b3a22");
+          BR(x, y, T, 3, "#8a4c2c");
+        } else if (v === 6) {
+          BR(x + 1, y + 2, 14, 11, "#5c5c66");
+          BR(x + 2, y + 3, 12, 4, "#2a2a30");
+          BR(x + 3, y + 13, 3, 3, "#1a1a1a");
+          BR(x + 10, y + 13, 3, 3, "#1a1a1a");
+        }
+      }
+    }
+    // desk and return-cart signs
+    b.font = FONT; b.textAlign = "center"; b.fillStyle = C.parch;
+    b.fillText("DESK", 3 * T, 13 * T + 5);
+    b.fillStyle = "#cfcfd6";
+    b.fillText("RTN", 18 * T, 13 * T + 4);
+  }
+  function pick2(rnd, a) { return a[Math.floor(rnd() * a.length)]; }
+
+  // ---------- game state ----------
+  let state = "attract";
+  let cents = 0, score = 0, level = 1, levelT = 0, noise = 0, hi = 0, newHi = false;
+  let patrons = [], books = [], rings = [], floats = [], carry = [];
+  let player = { x: 152, y: 200, face: 1, walk: 0 };
+  let spawnT = 0, returnT = 0, shhhCD = 0, banner = null, overT = 0, time = 0, ledMsgT = 0;
+  const pressQueue = [];
+  try { hi = parseInt(localStorage.getItem("lq-hi") || "0", 10) || 0; } catch (e) { hi = 0; }
+
+  function float(x, y, txt, col) { floats.push({ x, y, txt, col: col || C.parch, t: 0 }); }
+
+  function freeSeats() { return SEATS.filter((s) => !patrons.some((p) => p.seat === s)); }
+
+  function setState(p, s, timer) { p.state = s; p.t = 0; if (timer !== undefined) p.timer = timer; }
+
+  function calmScale() { return 1 / (1 + 0.18 * (level - 1)); }
+
+  function spawnPatron(instant) {
+    const seats = freeSeats();
+    if (!seats.length) return;
+    const s = pick(seats);
+    const p = {
+      seat: s, x: s.c * T + 8, y: s.r * T + 8,
+      skin: pick(SKIN), shirt: pick(SHIRT), hair: pick(HAIR),
+      state: "arrive", t: 0, timer: 0, alpha: 0, patience: 0, pmax: 1, readProg: 0, loudTxt: "", kind: "",
+    };
+    if (instant) { p.alpha = 1; setState(p, "calm", rand(2, 7)); }
+    else if (state === "play") SFX.arrive();
+    patrons.push(p);
+  }
+
+  function bookAt(c, r) { return books.some((bk) => bk.c === c && bk.r === r); }
+  function placeBook(c, r, s) {
+    books.push({ c, r, x: c * T + 8, y: r * T + 8, s: s === undefined ? Math.floor(Math.random() * 4) : s });
+  }
+  function spawnBookRandom() {
+    if (books.length >= 14) return;
+    const opts = [];
+    for (let r = 3; r < ROWS - 1; r++) for (let c = 1; c < COLS - 1; c++) {
+      if (grid[r][c] !== 0 || bookAt(c, r)) continue;
+      if (Math.hypot(c * T + 8 - player.x, r * T + 8 - player.y) < 24) continue;
+      opts.push([c, r]);
+    }
+    if (opts.length) { const [c, r] = pick(opts); placeBook(c, r); }
+  }
+
+  function demoSetup() {
+    patrons = []; books = []; rings = []; floats = []; carry = [];
+    for (let i = 0; i < 7; i++) spawnPatron(true);
+    for (let i = 0; i < 4; i++) spawnBookRandom();
+  }
+
+  function startGame() {
+    state = "play";
+    score = 0; level = 1; levelT = 0; noise = 0; newHi = false;
+    patrons = []; books = []; rings = []; floats = []; carry = [];
+    player = { x: 152, y: 200, face: -1, walk: 0 };
+    spawnT = 3; returnT = 9; shhhCD = 0;
+    banner = { a: "LEVEL 1", b: LEVELS[0], t: 2.5 };
+    for (let i = 0; i < 3; i++) spawnPatron(true);
+    for (let i = 0; i < 2; i++) spawnBookRandom();
+    pressQueue.length = 0;
+    updateLED();
+  }
+
+  function gameOver() {
+    state = "gameover"; overT = 0;
+    if (score > hi) { hi = score; newHi = true; try { localStorage.setItem("lq-hi", String(hi)); } catch (e) {} }
+    SFX.over();
+    updateLED();
+  }
+
+  // ---------- actions ----------
+  function nearestQuestion() {
+    let best = null, bd = READ_R;
+    patrons.forEach((p) => {
+      if (p.state !== "question") return;
+      const d = Math.hypot(p.x - player.x, p.y - player.y);
+      if (d < bd) { bd = d; best = p; }
+    });
+    return best;
+  }
+  function nearShelf() {
+    if (player.y > 3 * T + 14) return null;
+    return SHELVES.find((s) => player.x >= s.c0 * T - 6 && player.x <= (s.c1 + 1) * T + 6) || null;
+  }
+
+  function doShhh() {
+    if (shhhCD > 0) return;
+    shhhCD = 1.0;
+    rings.push({ x: player.x, y: player.y - 6, t: 0 });
+    SFX.shhh();
+    let n = 0;
+    patrons.forEach((p) => {
+      if (p.state === "loud" && Math.hypot(p.x - player.x, p.y - player.y) <= SHHH_R) { setState(p, "shushed", 1); n++; }
+    });
+    if (n) {
+      const pts = 10 * n * n;
+      score += pts;
+      float(player.x, player.y - 30, n > 1 ? n + "X SHHH +" + pts : "+" + pts, C.green);
+    } else {
+      float(player.x, player.y - 30, "SHHH", C.dim);
+    }
+  }
+
+  function doIndex() {
+    let bi = -1, bd = PICK_R;
+    books.forEach((bk, i) => {
+      const d = Math.hypot(bk.x - player.x, bk.y - player.y);
+      if (d < bd) { bd = d; bi = i; }
+    });
+    if (bi >= 0) {
+      if (carry.length >= MAX_CARRY) { float(player.x, player.y - 30, "ARMS FULL", C.red); SFX.wrong(); return; }
+      carry.push(books[bi].s);
+      books.splice(bi, 1);
+      SFX.pick();
+      return;
+    }
+    const sh = nearShelf();
+    if (sh) {
+      const match = carry.filter((s) => s === sh.s).length;
+      if (match) {
+        carry = carry.filter((s) => s !== sh.s);
+        const pts = 15 * match + 5 * match * (match - 1);
+        score += pts;
+        float(player.x, player.y - 30, "SHELVED +" + pts, SECTIONS[sh.s].color);
+        SFX.shelve();
+      } else if (carry.length) {
+        float(player.x, player.y - 30, "WRONG SECTION", C.red);
+        SFX.wrong();
+      } else {
+        float(player.x, player.y - 30, SECTIONS[sh.s].name, SECTIONS[sh.s].color);
+      }
+      return;
+    }
+    float(player.x, player.y - 30, carry.length ? "FIND THE SHELF" : "NO BOOK HERE", C.dim);
+  }
+
+  function readEdge() {
+    if (!nearestQuestion()) float(player.x, player.y - 30, "NO QUESTIONS", C.dim);
+  }
+
+  // ---------- update ----------
+  const keys = new Set();
+  const held = { read: false, index: false, shhh: false };
+  const stick = { x: 0, y: 0, active: false };
+
+  function update(dt) {
+    time += dt;
+    floats.forEach((f) => (f.t += dt));
+    floats = floats.filter((f) => f.t < 1.1);
+    rings.forEach((r) => (r.t += dt));
+    rings = rings.filter((r) => r.t < 0.5);
+    if (ledMsgT > 0) { ledMsgT -= dt; if (ledMsgT <= 0) updateLED(); }
+
+    if (state === "gameover") {
+      overT += dt;
+      if (overT > 7) { state = "attract"; patrons.forEach((p) => { if (p.state !== "leave") setState(p, "calm", 99); }); updateLED(); }
+      return;
+    }
+    if (state !== "play") return;
+
+    // input movement
+    let vx = (keys.has("right") ? 1 : 0) - (keys.has("left") ? 1 : 0);
+    let vy = (keys.has("down") ? 1 : 0) - (keys.has("up") ? 1 : 0);
+    let mag = Math.hypot(vx, vy);
+    if (stick.active && (stick.x || stick.y)) { vx = stick.x; vy = stick.y; mag = Math.min(1, Math.hypot(vx, vy) * 1.3); }
+    else if (!stick.active) { setKnob(vx * 26 / (mag || 1), vy * 26 / (mag || 1)); }
+    if (mag > 0) {
+      const len = Math.hypot(vx, vy);
+      const speed = (74 - carry.length * 5) * Math.min(1, mag);
+      const dx = (vx / len) * speed * dt, dy = (vy / len) * speed * dt;
+      if (!blocked(player.x + dx, player.y)) player.x += dx;
+      if (!blocked(player.x, player.y + dy)) player.y += dy;
+      if (Math.abs(vy) > Math.abs(vx) * 0.5) player.face = vy < 0 ? -1 : 1;
+      player.walk += dt * 10;
+    } else player.walk = 0;
+
+    // queued presses
+    while (pressQueue.length) {
+      const a = pressQueue.shift();
+      if (a === "shhh") doShhh();
+      else if (a === "index") doIndex();
+      else if (a === "read") readEdge();
+    }
+    if (shhhCD > 0) shhhCD = Math.max(0, shhhCD - dt);
+
+    // patrons
+    const q = held.read ? nearestQuestion() : null;
+    const loudRate = 6 + level * 0.9;
+    patrons.forEach((p) => {
+      p.t += dt;
+      switch (p.state) {
+        case "arrive":
+          p.alpha = Math.min(1, p.t / 0.5);
+          if (p.t >= 0.5) setState(p, "calm", rand(3, 8) * calmScale());
+          break;
+        case "calm":
+          p.timer -= dt;
+          if (p.timer <= 0) {
+            const r = Math.random();
+            if (r < 0.38) { const l = pick(LOUD); p.loudTxt = l[0]; p.kind = l[1]; setState(p, "loud"); SFX.loud(); }
+            else if (r < 0.72) { p.pmax = p.patience = Math.max(6, 11.5 - level * 0.6); p.readProg = 0; setState(p, "question"); SFX.ask(); }
+            else {
+              setState(p, "leave");
+              if (Math.random() < 0.75) {
+                const c = p.seat.c, r2 = p.seat.aisle;
+                if (grid[r2][c] === 0 && !bookAt(c, r2)) placeBook(c, r2); else spawnBookRandom();
+              }
+            }
+          }
+          break;
+        case "loud":
+          noise += loudRate * dt;
+          break;
+        case "question":
+          p.patience -= dt;
+          if (p === q) {
+            p.readProg += dt / 1.1;
+            if (p.readProg >= 1) {
+              const pts = 25 + Math.ceil(p.patience) * 2;
+              score += pts;
+              float(p.x, p.y - 34, "+" + pts, C.green);
+              setState(p, "answered", 1.2);
+              SFX.answer();
+              break;
+            }
+          } else p.readProg = Math.max(0, p.readProg - dt * 1.5);
+          if (p.patience <= 0) { p.loudTxt = "HELLO??"; p.kind = "chat"; setState(p, "loud"); SFX.loud(); }
+          break;
+        case "shushed":
+        case "answered":
+          p.timer -= dt;
+          if (p.timer <= 0) setState(p, "calm", rand(4, 9) * calmScale());
+          break;
+        case "leave":
+          p.alpha = Math.max(0, 1 - p.t / 0.5);
+          break;
+      }
+    });
+    patrons = patrons.filter((p) => !(p.state === "leave" && p.t >= 0.5));
+
+    // spawning
+    spawnT -= dt;
+    if (spawnT <= 0) {
+      spawnT = Math.max(1.8, 6.5 - level * 0.6) * rand(0.7, 1.3);
+      if (patrons.length < Math.min(SEATS.length, 4 + level * 2)) spawnPatron(false);
+    }
+    returnT -= dt;
+    if (returnT <= 0) {
+      returnT = rand(8, 14) / (1 + 0.12 * level);
+      const c = 16 + Math.floor(Math.random() * 3);
+      if (!bookAt(c, 12)) { placeBook(c, 12); float(c * T + 8, 12 * T - 4, "RETURN", C.dim); }
+      else spawnBookRandom();
+    }
+
+    // noise
+    noise += books.length * 0.45 * dt;
+    noise -= 2.5 * dt;
+    noise = Math.max(0, noise);
+    if (noise >= 100) { noise = 100; gameOver(); return; }
+
+    // level
+    levelT += dt;
+    if (levelT >= 40) {
+      level++; levelT = 0; score += 100;
+      banner = { a: "LEVEL " + level + "  +100", b: LEVELS[Math.min(level - 1, LEVELS.length - 1)], t: 2.5 };
+      SFX.level();
+    }
+    if (banner) { banner.t -= dt; if (banner.t <= 0) banner = null; }
+  }
+
+  // ---------- drawing ----------
+  const R = (x, y, w, h, col) => { ctx.fillStyle = col; ctx.fillRect(Math.round(x), Math.round(y), w, h); };
+  function text(s, x, y, col, align, big) {
+    ctx.font = big ? FONT_BIG : FONT;
+    ctx.textAlign = align || "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "rgba(0,0,0,0.85)";
+    ctx.fillText(s, x + 1, y + 1);
+    ctx.fillStyle = col;
+    ctx.fillText(s, x, y);
+  }
+
+  function drawBook(x, y, s) {
+    R(x + 1, y + 5, 8, 1, "rgba(0,0,0,0.35)");
+    R(x, y, 8, 5, SECTIONS[s].color);
+    R(x, y, 8, 1, "rgba(255,255,255,0.45)");
+    R(x + 5, y + 1, 2, 3, "#f2e7cc");
+  }
+
+  function drawPatron(p) {
+    ctx.globalAlpha = p.alpha;
+    const jig = p.state === "loud" && !reduceMotion ? Math.round(Math.sin(time * 30)) : 0;
+    const x = Math.round(p.x) + jig, y = Math.round(p.y);
+    R(x - 4, y - 3, 8, 7, p.shirt);
+    R(x - 4, y - 3, 8, 1, "rgba(255,255,255,0.18)");
+    R(x - 3, y - 9, 6, 6, p.skin);
+    if (p.seat.face === 1) {
+      R(x - 3, y - 10, 6, 2, p.hair);
+      R(x - 3, y - 10, 1, 4, p.hair);
+      R(x + 2, y - 10, 1, 4, p.hair);
+      R(x - 2, y - 7, 1, 1, "#1a120c");
+      R(x + 1, y - 7, 1, 1, "#1a120c");
+      if (p.state === "loud") R(x - 1, y - 5, 2, 1, "#5a1a12");
+      if (p.state !== "loud" && p.state !== "leave") {
+        R(Math.round(p.x) - 4, y + 6, 4, 3, "#f2e7cc");
+        R(Math.round(p.x), y + 6, 4, 3, "#e3d6b2");
+        R(Math.round(p.x), y + 6, 1, 3, "#b9a77e");
+      }
+    } else {
+      R(x - 3, y - 10, 6, 5, p.hair);
+    }
+    if (p.state === "loud") {
+      if (p.kind === "phone") { R(x + 3, y - 8, 2, 4, "#222"); R(x + 3, y - 8, 2, 1, "#6cf"); }
+      if (p.kind === "snack") { R(x + 3, y - 1, 3, 4, "#e8b04b"); R(x + 3, y - 1, 3, 1, "#c0504d"); }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawPlayer() {
+    const x = Math.round(player.x), y = Math.round(player.y);
+    const bob = player.walk ? (Math.floor(player.walk) % 2) : 0;
+    R(x - 5, y + 3, 10, 2, "rgba(0,0,0,0.3)");
+    R(x - 4, y - 2 - bob, 8, 5, "#3b2a4a");
+    R(x - 3, y + 2, 2, 2, "#1a120c");
+    R(x + 1, y + 2, 2, 2, "#1a120c");
+    R(x - 5, y - 9 - bob, 10, 8, "#2f7a52");
+    R(x - 1, y - 9 - bob, 2, 8, "#256244");
+    R(x - 4, y - 16 - bob, 8, 7, "#e9c09a");
+    R(x - 4, y - 17 - bob, 8, 3, "#cfc9c0");
+    R(x - 2, y - 20 - bob, 4, 3, "#cfc9c0");
+    if (player.face === 1) {
+      R(x - 3, y - 13 - bob, 2, 2, "#1a1a1a");
+      R(x + 1, y - 13 - bob, 2, 2, "#1a1a1a");
+      R(x - 1, y - 13 - bob, 2, 1, "#1a1a1a");
+    } else {
+      R(x - 4, y - 16 - bob, 8, 4, "#cfc9c0");
+    }
+    carry.forEach((s, i) => {
+      R(x - 4, y - 24 - bob - i * 3, 8, 3, SECTIONS[s].color);
+      R(x - 4, y - 24 - bob - i * 3, 8, 1, "rgba(255,255,255,0.4)");
+    });
+  }
+
+  function bubble(cx, top, txt, fg) {
+    ctx.font = FONT;
+    const w = txt.length * 8 + 4;
+    const bx = Math.max(1, Math.min(W - w - 1, Math.round(cx - w / 2)));
+    const by = Math.round(top);
+    const bgc = "#f2e7cc";
+    R(bx, by, w, 11, bgc);
+    R(bx + 1, by - 1, w - 2, 1, bgc);
+    R(bx + 1, by + 11, w - 2, 1, bgc);
+    R(Math.round(cx) - 1, by + 12, 3, 2, bgc);
+    ctx.fillStyle = fg; ctx.textAlign = "left"; ctx.textBaseline = "top";
+    ctx.fillText(txt, bx + 2, by + 2);
+  }
+
+  function drawBubbles() {
+    patrons.forEach((p) => {
+      if (p.alpha < 1) return;
+      const x = p.x, top = p.y - 26;
+      if (p.state === "loud") {
+        const jig = reduceMotion ? 0 : Math.round(Math.sin(time * 30));
+        bubble(x + jig, top, p.loudTxt, "#b3322b");
+        const k = (time * 3) % 1;
+        ctx.strokeStyle = "rgba(242,231,204," + (1 - k) + ")";
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x, p.y - 6, 7 + k * 6, -0.6, 0.6); ctx.stroke();
+        ctx.beginPath(); ctx.arc(x, p.y - 6, 7 + k * 6, Math.PI - 0.6, Math.PI + 0.6); ctx.stroke();
+      } else if (p.state === "question") {
+        const bob = reduceMotion ? 0 : Math.round(Math.sin(time * 6));
+        bubble(x, top + bob, "?", C.ink);
+        const f = Math.max(0, p.patience / p.pmax);
+        R(x - 8, top - 4, 16, 3, "#000");
+        R(x - 7, top - 3, Math.round(14 * f), 1, f > 0.5 ? C.green : f > 0.25 ? C.brass : C.red);
+        if (p.readProg > 0) {
+          R(x - 8, top - 8, 16, 3, "#000");
+          R(x - 7, top - 7, Math.round(14 * Math.min(1, p.readProg)), 1, "#9fe8ff");
+        }
+      } else if (p.state === "shushed") {
+        bubble(x, top, "...", C.dim);
+      } else if (p.state === "answered") {
+        bubble(x, top, "THANKS", "#2f7a52");
+      }
+    });
+  }
+
+  function drawHUD() {
+    text("SCORE " + pad(score), 4, 4, C.brass);
+    text("LV" + level, W / 2, 4, C.parch, "center");
+    text("HI " + pad(Math.max(hi, score)), W - 4, 4, C.dim, "right");
+    // noise meter
+    text("NOISE", 4, 228, C.parch);
+    R(46, 227, 92, 10, "#000");
+    const f = noise / 100;
+    const col = f < 0.5 ? C.green : f < 0.8 ? C.brass : C.red;
+    if (!(f >= 0.8 && Math.floor(time * 8) % 2 === 0)) R(47, 228, Math.round(90 * f), 8, col);
+    for (let i = 1; i < 10; i++) R(47 + i * 9, 228, 1, 8, "rgba(0,0,0,0.35)");
+    // carried books
+    text("ARMS", 182, 228, C.parch);
+    for (let i = 0; i < MAX_CARRY; i++) {
+      R(216 + i * 12, 227, 10, 10, "#000");
+      if (i < carry.length) R(217 + i * 12, 228, 8, 8, SECTIONS[carry[i]].color);
+    }
+    // shhh recharge
+    R(280, 227, 36, 10, "#000");
+    R(281, 228, Math.round(34 * (1 - shhhCD)), 8, shhhCD > 0 ? "#6a2a24" : "#9b2a24");
+    ctx.font = FONT; ctx.textAlign = "center"; ctx.fillStyle = C.parch; ctx.fillText("SH", 298, 228);
+  }
+
+  function drawCreditLines(y) {
+    text("CREDIT $" + money(cents), W / 2, y, C.led, "center");
+    text(Math.floor(cents / 25) + " QUARTERS IN", W / 2, y + 12, C.dim, "center");
+    if (Math.floor(time * 2) % 2 === 0) text(cents >= PRICE ? "PRESS START" : "INSERT COIN", W / 2, y + 30, C.parch, "center");
+  }
+
+  function drawAttract() {
+    R(0, 0, W, H, "rgba(12,8,5,0.84)");
+    const bob = reduceMotion ? 0 : Math.round(Math.sin(time * 2) * 2);
+    text("LIBRARIAN'S", W / 2, 22 + bob, C.brass, "center", true);
+    text("QUEST", W / 2, 42 + bob, C.brass, "center", true);
+    text("AN ARCADE GAME OF SILENCE", W / 2, 66, C.parch, "center");
+    const rows = [["READ", "ANSWER QUESTIONS", C.green], ["INDEX", "SHELVE BOOKS", C.brass], ["SHHH", "SILENCE PATRONS", C.red]];
+    rows.forEach((r, i) => { text(r[0], 56, 90 + i * 14, r[2]); text(r[1], 112, 90 + i * 14, C.parch); });
+    text("$20.00 PER PLAY - QUARTERS ONLY", W / 2, 142, C.parch, "center");
+    drawCreditLines(162);
+    text("HI " + pad(hi), W / 2, 220, C.dim, "center");
+  }
+
+  function drawGameOver() {
+    R(0, 0, W, H, "rgba(40,8,6,0.84)");
+    text("TOO LOUD!", W / 2, 26, C.red, "center", true);
+    text("THE LIBRARY HAS FALLEN", W / 2, 54, C.parch, "center");
+    text("INTO CHAOS.", W / 2, 66, C.parch, "center");
+    text("SCORE " + pad(score), W / 2, 90, C.brass, "center");
+    text("LEVEL " + level + " - " + LEVELS[Math.min(level - 1, LEVELS.length - 1)], W / 2, 104, C.parch, "center");
+    if (newHi && Math.floor(time * 3) % 2 === 0) text("NEW HIGH SCORE!", W / 2, 120, C.green, "center");
+    text("INSERT $20.00 TO CONTINUE", W / 2, 140, C.dim, "center");
+    drawCreditLines(162);
+  }
+
+  function draw() {
+    ctx.save();
+    if (state === "play" && noise > 75 && !reduceMotion) ctx.translate(Math.round(rand(-1, 1)), Math.round(rand(-1, 1)));
+    ctx.drawImage(bg, 0, 0);
+    books.forEach((bk) => drawBook(bk.x - 4, bk.y - 2, bk.s));
+    const actors = patrons.map((p) => ({ y: p.y, f: () => drawPatron(p) }));
+    if (state === "play") actors.push({ y: player.y, f: drawPlayer });
+    actors.sort((a, c) => a.y - c.y).forEach((a) => a.f());
+    rings.forEach((r) => {
+      const k = r.t / 0.5, e = 1 - Math.pow(1 - k, 3);
+      ctx.strokeStyle = "rgba(242,231,204," + (1 - k) + ")";
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(r.x, r.y, 4 + (SHHH_R - 4) * e, 0, Math.PI * 2); ctx.stroke();
+    });
+    if (state === "play") drawBubbles();
+    if (state === "play" && noise > 80) {
+      const pulse = 0.6 + 0.4 * Math.sin(time * 10);
+      R(0, 0, W, H, "rgba(179,50,43," + ((noise - 80) / 20) * 0.22 * pulse + ")");
+    }
+    ctx.restore();
+
+    floats.forEach((f) => {
+      ctx.globalAlpha = Math.max(0, 1 - f.t);
+      const w = f.txt.length * 8;
+      const x = Math.max(w / 2 + 2, Math.min(W - w / 2 - 2, f.x));
+      text(f.txt, x, Math.max(18, f.y - f.t * 14), f.col, "center");
+      ctx.globalAlpha = 1;
+    });
+
+    if (state === "play") {
+      drawHUD();
+      if (banner) {
+        R(0, 100, W, 32, "rgba(10,6,4,0.85)");
+        text(banner.a, W / 2, 105, C.brass, "center");
+        text(banner.b, W / 2, 118, C.parch, "center");
+      }
+    } else if (state === "attract") drawAttract();
+    else drawGameOver();
+  }
+
+  let last = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  // ---------- audio ----------
+  let ac = null, muted = false;
+  function audio() {
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
+    if (ac && ac.state === "suspended") ac.resume();
+    return ac;
+  }
+  function tone(f, d, type, vol, when, f2) {
+    const a = audio();
+    if (!a || muted) return;
+    const t = a.currentTime + (when || 0);
+    const o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square";
+    o.frequency.setValueAtTime(f, t);
+    if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+    g.gain.setValueAtTime(vol || 0.05, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g).connect(a.destination);
+    o.start(t); o.stop(t + d + 0.02);
+  }
+  function hiss(d, freq, vol) {
+    const a = audio();
+    if (!a || muted) return;
+    const len = Math.floor(a.sampleRate * d);
+    const buf = a.createBuffer(1, len, a.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    const src = a.createBufferSource(); src.buffer = buf;
+    const bp = a.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = freq; bp.Q.value = 0.8;
+    const g = a.createGain(); const t = a.currentTime;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.06);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.connect(bp).connect(g).connect(a.destination);
+    src.start(t);
+  }
+  const SFX = {
+    coin: () => { tone(988, 0.07); tone(1319, 0.25, "square", 0.05, 0.07); },
+    roll: () => { for (let i = 0; i < 8; i++) tone(988 + (i % 2) * 330, 0.05, "square", 0.035, i * 0.045); },
+    start: () => { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.12, "square", 0.05, i * 0.08)); },
+    shhh: () => hiss(0.5, 3800, 0.35),
+    pick: () => tone(660, 0.08, "square", 0.045, 0, 990),
+    shelve: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.1, "square", 0.045, i * 0.06)); },
+    answer: () => { tone(784, 0.1, "triangle", 0.08); tone(1047, 0.22, "triangle", 0.08, 0.1); },
+    wrong: () => tone(150, 0.18, "square", 0.05),
+    loud: () => { tone(880, 0.06, "square", 0.025); tone(740, 0.06, "square", 0.025, 0.08); },
+    ask: () => tone(1175, 0.08, "triangle", 0.04, 0, 1568),
+    arrive: () => tone(1568, 0.15, "triangle", 0.03),
+    level: () => { [784, 988, 1175, 1568].forEach((f, i) => tone(f, 0.1, "square", 0.04, i * 0.07)); },
+    over: () => { [392, 330, 262, 196].forEach((f, i) => tone(f, 0.28, "square", 0.05, i * 0.22)); },
+  };
+
+  // ---------- coin door ----------
+  const ledEl = $("#credit"), qEl = $("#qcount"), startEl = $("#start");
+  function updateLED() {
+    ledEl.textContent = "$" + money(cents);
+    qEl.textContent = Math.floor(cents / 25) + " QUARTERS IN";
+    startEl.classList.toggle("ready", cents >= PRICE && state !== "play");
+  }
+  function insert(q) {
+    audio();
+    cents = Math.min(cents + 25 * q, 99975);
+    q > 1 ? SFX.roll() : SFX.coin();
+    updateLED();
+  }
+  function tryStart() {
+    audio();
+    if (state === "play") return;
+    if (cents < PRICE) {
+      SFX.wrong();
+      ledEl.textContent = "NEED $20";
+      ledMsgT = 1.2;
+      return;
+    }
+    cents -= PRICE;
+    SFX.start();
+    startGame();
+  }
+  $("#coin").addEventListener("click", () => insert(1));
+  $("#roll").addEventListener("click", () => insert(40));
+  startEl.addEventListener("click", tryStart);
+  const muteEl = $("#mute");
+  muteEl.addEventListener("click", () => {
+    muted = !muted;
+    muteEl.innerHTML = "SOUND<br>" + (muted ? "OFF" : "ON");
+    muteEl.setAttribute("aria-pressed", String(muted));
+  });
+
+  // ---------- controls ----------
+  function press(a) { if (state === "play") pressQueue.push(a); }
+  document.querySelectorAll("[data-act]").forEach((btn) => {
+    const a = btn.dataset.act;
+    btn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      audio();
+      try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+      held[a] = true;
+      btn.classList.add("is-down");
+      press(a);
+    });
+    const up = () => { held[a] = false; btn.classList.remove("is-down"); };
+    btn.addEventListener("pointerup", up);
+    btn.addEventListener("pointercancel", up);
+    btn.addEventListener("lostpointercapture", up);
+  });
+  $("#panel").addEventListener("contextmenu", (e) => e.preventDefault());
+
+  const stickEl = $("#stick"), knob = $("#knob");
+  let stickId = null;
+  function setKnob(x, y) { knob.style.setProperty("--kx", x.toFixed(1) + "px"); knob.style.setProperty("--ky", y.toFixed(1) + "px"); }
+  function setStick(e) {
+    const r = stickEl.getBoundingClientRect();
+    let dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+    const max = r.width * 0.3, m = Math.hypot(dx, dy);
+    if (m > max) { dx *= max / m; dy *= max / m; }
+    setKnob(dx, dy);
+    const nx = dx / max, ny = dy / max;
+    if (Math.hypot(nx, ny) < 0.25) { stick.x = 0; stick.y = 0; } else { stick.x = nx; stick.y = ny; }
+  }
+  stickEl.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    audio();
+    try { stickEl.setPointerCapture(e.pointerId); } catch (err) {}
+    stickId = e.pointerId; stick.active = true;
+    setStick(e);
+  });
+  stickEl.addEventListener("pointermove", (e) => { if (e.pointerId === stickId) setStick(e); });
+  const stickUp = () => { stickId = null; stick.active = false; stick.x = stick.y = 0; setKnob(0, 0); };
+  stickEl.addEventListener("pointerup", stickUp);
+  stickEl.addEventListener("pointercancel", stickUp);
+  stickEl.addEventListener("lostpointercapture", stickUp);
+
+  const KEYMOVE = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+  const KEYACT = { KeyZ: "read", KeyJ: "read", KeyX: "index", KeyK: "index", KeyC: "shhh", KeyL: "shhh", Space: "shhh" };
+  window.addEventListener("keydown", (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (KEYMOVE[e.code]) { keys.add(KEYMOVE[e.code]); e.preventDefault(); return; }
+    if (KEYACT[e.code]) {
+      e.preventDefault();
+      const a = KEYACT[e.code];
+      held[a] = true;
+      if (!e.repeat) { audio(); press(a); }
+      return;
+    }
+    if (e.code === "Digit5" || e.code === "Numpad5") { e.preventDefault(); if (!e.repeat) insert(1); return; }
+    if (e.code === "Digit1" || e.code === "Numpad1" || e.code === "Enter") { e.preventDefault(); if (!e.repeat) tryStart(); }
+  });
+  window.addEventListener("keyup", (e) => {
+    if (KEYMOVE[e.code]) keys.delete(KEYMOVE[e.code]);
+    if (KEYACT[e.code]) held[KEYACT[e.code]] = false;
+  });
+  window.addEventListener("blur", () => { keys.clear(); held.read = held.index = held.shhh = false; });
+
+  // ---------- boot ----------
+  buildBG();
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load(FONT).then(buildBG).catch(() => {});
+    document.fonts.ready.then(buildBG).catch(() => {});
+  }
+  demoSetup();
+  updateLED();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
