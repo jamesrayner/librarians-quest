@@ -26,7 +26,7 @@ You're a librarian in a top-down reading room. A **noise meter** rises, and if i
 - **SHHH** (`C`/`L`/`Space`): sends out a ring that silences every loud patron within the radius. It has a 1-second cooldown, shown as the "SH" bar in the HUD.
 - **Move:** arrows or WASD, or the on-screen joystick (pointer events, works with touch).
 - **Coin door gag:** $20.00 per play, quarters only. The buttons are "Insert quarter" (+$0.25) and "Insert roll ($10)" (+40 quarters). `5` inserts a quarter and `1`/`Enter` starts (these are MAME's default keys). Starting deducts $20.00.
-- **Levels:** every 40 seconds the level goes up, with a +100 bonus and a banner. The levels are named OPENING TIME, AFTER SCHOOL, STORY HOUR, EXAM WEEK, SUMMER READING, LATE FINES and CLOSING TIME.
+- **Levels:** every 60 seconds the level goes up, with a +100 bonus and a banner. The levels are named OPENING TIME, AFTER SCHOOL, STORY HOUR, EXAM WEEK, SUMMER READING, LATE FINES and CLOSING TIME.
 - The high score is saved in `localStorage` under the key `lq-hi`, with every access wrapped in try/catch.
 
 ## Code map (`librariansquest.html`)
@@ -48,24 +48,30 @@ It's one file: CSS in `<style>`, the page markup, then one IIFE in `<script>`.
 
 ## Tuning knobs (current values)
 
+Retuned 2026-11-29 for a cosier, slower pace — see "Tuning history" below for the previous arcade-tense values.
+
 | Thing | Value |
 |---|---|
-| Player speed | `74 - 5 × booksCarried` px/s |
+| Player speed | `68 - 4 × booksCarried` px/s |
 | SHHH radius / cooldown | 50 px / 1.0 s |
 | READ range / time to answer | 28 px / 1.1 s held |
 | Pickup range / carry limit | 14 px / 5 |
-| What a calm patron does next | 38% loud, 34% question, 28% leave (75% of leavers drop a book) |
-| Calm duration | `rand(3–8) s / (1 + 0.18 × (level − 1))` |
-| Loud patron noise | `6 + 0.9 × level` per second each |
-| Floor book noise | 0.45 per second each (at most 14 books) |
-| Noise decay | 2.5 per second |
-| Question patience | `max(6, 11.5 − 0.6 × level)` s |
-| Patron spawn interval | `max(1.8, 6.5 − 0.6 × level) × rand(0.7–1.3)` s; cap `min(24, 4 + 2 × level)` |
-| Returned books (at the cart) | every `rand(8–14) / (1 + 0.12 × level)` s |
-| Level length | 40 s |
+| What a calm patron does next | 22% loud, 40% question, 38% leave (75% of leavers drop a book) |
+| Calm duration | `rand(3–8) s / (1 + 0.08 × (level − 1))` |
+| Loud patron noise | `4 + 0.5 × level` per second each |
+| Floor book noise | 0.25 per second each (at most 14 books) |
+| Noise decay | 3.5 per second |
+| Question patience | `max(9, 14 − 0.5 × level)` s |
+| Patron spawn interval | `max(3.2, 9 − 0.5 × level) × rand(0.8–1.3)` s; cap `min(24, 3 + level)` |
+| Returned books (at the cart) | every `rand(10–16) / (1 + 0.08 × level)` s |
+| Level length | 60 s |
 | Scoring | shush `10 × n²` (n patrons at once); answer `25 + 2 × ceil(patience left)`; shelve `15m + 5m(m−1)` for m books at once; level-up +100 |
 
-If nobody plays, the noise meter fills in roughly 45–60 seconds.
+If nobody plays, the noise meter still fills over time (book-floor noise keeps accruing while decay has nothing else to offset), just more slowly than before.
+
+### Tuning history
+
+The original (untested-by-play) arcade-tense values, for comparison: player speed `74 - 5×carried`; calm-duration divisor `1 + 0.18×(level−1)`; loud-patron noise `6 + 0.9×level`; floor-book noise `0.45/s`; noise decay `2.5/s`; calm odds 38/34/28 (loud/question/leave); question patience `max(6, 11.5 − 0.6×level)`; spawn interval `max(1.8, 6.5 − 0.6×level)`, cap `4 + 2×level`; book returns `rand(8–14) / (1 + 0.12×level)`; level length 40s.
 
 ## Things to keep in mind
 
