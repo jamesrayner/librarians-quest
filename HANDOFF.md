@@ -7,8 +7,8 @@ Librarian's Quest is a small browser arcade game prototype. The idea comes from 
 Only the concept is borrowed. The game, art and code are all original, and nothing from the show (characters, footage, logos) is used.
 
 - Repo: `jamesrayner/librarians-quest`. Everything is on `main`; the first commit is `637d2e6`, "First cut draft of the app".
-- Files: `index.html` (the whole game) and `README.md`.
-- To run it, open `index.html` in a browser. There's no build step, server or dependencies. The only external request is Google Fonts (Press Start 2P and Courier Prime), with monospace fallbacks if they don't load.
+- Files: `index.html` (a static landing page with instructions and a link into the game), `librariansquest.html` (the whole game — this was the original `index.html`), and `README.md`.
+- To run it, open `librariansquest.html` directly in a browser (or `index.html` and click through). There's no build step, server or dependencies. The only external request is Google Fonts (Press Start 2P and Courier Prime), with monospace fallbacks if they don't load.
 - A playable copy was also published as a private claude.ai artifact: https://claude.ai/artifact/Ds4z11PmihVyFgjc7ccsvA
 
 ## Status
@@ -29,7 +29,7 @@ You're a librarian in a top-down reading room. A **noise meter** rises, and if i
 - **Levels:** every 40 seconds the level goes up, with a +100 bonus and a banner. The levels are named OPENING TIME, AFTER SCHOOL, STORY HOUR, EXAM WEEK, SUMMER READING, LATE FINES and CLOSING TIME.
 - The high score is saved in `localStorage` under the key `lq-hi`, with every access wrapped in try/catch.
 
-## Code map (`index.html`)
+## Code map (`librariansquest.html`)
 
 It's one file: CSS in `<style>`, the page markup, then one IIFE in `<script>`.
 

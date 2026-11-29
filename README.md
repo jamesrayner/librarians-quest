@@ -1,6 +1,6 @@
 # Librarian's Quest
 
-A small arcade game prototype that runs in the browser. Open `index.html` in any modern browser; no build step or install needed.
+A small arcade game prototype that runs in the browser. Open `index.html` for a landing page with instructions and a link to the game, or go straight to `librariansquest.html`. No build step or install needed.
 
 Keep the library quiet:
 
